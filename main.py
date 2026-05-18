@@ -25,10 +25,12 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     dt = 0
+    score = 0
     x = SCREEN_WIDTH / 2
     y = SCREEN_HEIGHT / 2
     player = Player(x, y)
     asteroid_field_object = AsteroidField()
+    game_timer = 60.0
     while True:
         log_state()
         for event in pygame.event.get():
@@ -40,10 +42,15 @@ def main():
             if player.collides_with(asteroid_object):
                 log_event("player_hit")
                 print("Game over!")
+                print(f"You played for: {round(60 - game_timer)} seconds.")
+                print(f"Final Score: {score}")
                 sys.exit()
             for shot in shots:
                 if shot.collides_with(asteroid_object):
                     log_event("asteroid_shot")
+                    asteroid_field_object.speed_bonus += 1
+                    asteroid_field_object.spawn_bonus += 0.01
+                    score += 1
                     pygame.sprite.Sprite.kill(shot)
                     asteroid_object.split()
 
@@ -51,6 +58,13 @@ def main():
             thing.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60) / 1000
+
+        game_timer -= dt
+    
+        if game_timer <= 0:
+            print("Time's up!")
+            print(f"Final Score: {score}")
+            sys.exit()
 
 if __name__ == "__main__":
     main()
